@@ -1,0 +1,155 @@
+services:
+  postgres:
+    build: ./docker/postgres
+    restart: unless-stopped
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    env_file: .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - zentrix-net
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - zentrix-net
+
+  django:
+    build: ./docker/web
+    restart: unless-stopped
+    command: gunicorn zentrix.asgi:application -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 --workers 4
+    volumes:
+      - ./:/app
+      - ./storage/media:/app/media
+      - ./storage/logs:/app/logs
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - zentrix-net
+
+  channels:
+    build: ./docker/web
+    restart: unless-stopped
+    command: daphne -b 0.0.0.0 -p 8001 zentrix.asgi:application
+    volumes:
+      - ./:/app
+      - ./storage/media:/app/media
+      - ./storage/logs:/app/logs
+    env_file: .env
+    depends_on:
+      - django
+      - redis
+    networks:
+      - zentrix-net
+
+  celery-worker:
+    build: ./docker/web
+    restart: unless-stopped
+    command: celery -A zentrix worker -l info --concurrency=4
+    volumes:
+      - ./:/app
+      - ./storage/media:/app/media
+      - ./storage/logs:/app/logs
+    env_file: .env
+    depends_on:
+      - django
+      - redis
+      - postgres
+    networks:
+      - zentrix-net
+
+  celery-beat:
+    build: ./docker/web
+    restart: unless-stopped
+    command: celery -A zentrix beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    volumes:
+      - ./:/app
+      - ./storage/media:/app/media
+      - ./storage/logs:/app/logs
+    env_file: .env
+    depends_on:
+      - celery-worker
+    networks:
+      - zentrix-net
+
+  ai-pipeline:
+    build: ./docker/ai
+    restart: unless-stopped
+    runtime: nvidia
+    shm_size: '4g'
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu, video]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility,video
+    command: python -m ai.pipeline
+    volumes:
+      - ./ai:/app/ai
+      - ./storage/media:/app/media
+      - ./storage/models:/app/models
+      - ./storage/hls:/app/hls
+      - ./storage/logs:/app/logs
+    env_file: .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - zentrix-net
+
+  nginx:
+    build: ./docker/nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./storage/media:/app/media:ro
+      - ./storage/hls:/app/hls:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - django
+      - channels
+    networks:
+      - zentrix-net
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    volumes:
+      - grafana_data:/var/lib/grafana
+    env_file: .env
+    networks:
+      - zentrix-net
+
+volumes:
+  pg_data:
+  redis_data:
+  grafana_data:
+
+networks:
+  zentrix-net:
+    driver: bridge

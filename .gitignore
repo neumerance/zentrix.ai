@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+
+# Django
+db.sqlite3
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+!.env.example
+
+# Storage (keep directory structure via .gitkeep)
+storage/media/*
+!storage/media/.gitkeep
+storage/logs/*
+!storage/logs/.gitkeep
+storage/hls/*
+!storage/hls/.gitkeep
+storage/models/*.onnx
+!storage/models/.gitkeep
+
+# Certs
+certs/*.pem
+certs/*.key
+certs/*.crt
+!certs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+.mypy_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+build/

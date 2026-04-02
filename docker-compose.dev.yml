@@ -1,0 +1,37 @@
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  django:
+    command: gunicorn zentrix.asgi:application -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 --workers 1 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=true
+
+  channels:
+    ports:
+      - "8001:8001"
+
+  ai-pipeline:
+    # runtime: nvidia
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu, video]
+    environment:
+      - CUDA_VISIBLE_DEVICES=
+      - NVIDIA_VISIBLE_DEVICES=
+      - NVIDIA_DRIVER_CAPABILITIES=
+
+  grafana:
+    ports:
+      - "3000:3000"

@@ -1,0 +1,33 @@
+{
+  "app": {
+    "title": "Zentrix AI",
+    "subtitle": "Sistema ng Pagmamanman ng CCTV"
+  },
+  "nav": {
+    "live_feed": "Live Feed",
+    "events": "Mga Pangyayari",
+    "alerts": "Mga Alerto",
+    "faces": "Database ng Mukha",
+    "watchlist": "Listahan ng Bantay",
+    "roi_editor": "ROI Editor",
+    "system": "Kalusugan ng Sistema",
+    "settings": "Mga Setting",
+    "logout": "Mag-logout"
+  },
+  "auth": {
+    "login": "Mag-login",
+    "username": "Username",
+    "password": "Password",
+    "login_button": "Mag-sign In"
+  },
+  "common": {
+    "loading": "Naglo-load...",
+    "save": "I-save",
+    "cancel": "Kanselahin",
+    "delete": "Burahin",
+    "confirm": "Kumpirmahin",
+    "search": "Maghanap",
+    "filter": "Salain",
+    "no_data": "Walang datos"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "app": {
+    "title": "Zentrix AI",
+    "subtitle": "CCTV Monitoring System"
+  },
+  "nav": {
+    "live_feed": "Live Feed",
+    "events": "Events",
+    "alerts": "Alerts",
+    "faces": "Face Database",
+    "watchlist": "Watchlist",
+    "roi_editor": "ROI Editor",
+    "system": "System Health",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "auth": {
+    "login": "Login",
+    "username": "Username",
+    "password": "Password",
+    "login_button": "Sign In"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "search": "Search",
+    "filter": "Filter",
+    "no_data": "No data available"
+  }
+}
